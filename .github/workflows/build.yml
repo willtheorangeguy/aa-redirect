@@ -1,0 +1,36 @@
+name: Build browser ZIPs
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to validate against the manifest
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Package Chrome, Edge, and Firefox
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python scripts/build.py --tag "$RELEASE_TAG"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: browser-zips
+          path: dist/*.zip
+          if-no-files-found: error

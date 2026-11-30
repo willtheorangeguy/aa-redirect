@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Google Books to Anna’s Archive",
+  "version": "0.1.0",
+  "description": "Search Anna’s Archive for the book you’re viewing on Google Books.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "aa-redirect@willtheorangeguy",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://books.google.com/books*",
+        "https://books.google.ca/books*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
