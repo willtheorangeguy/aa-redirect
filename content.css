@@ -1,13 +1,20 @@
-#aa-redirect-search {
-  display: inline-block;
+#aa-redirect-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.375rem 0.75rem;
   box-sizing: border-box;
   margin-block: 0.375rem;
+  color: #174580;
+  font: 600 0.875rem/1.4 system-ui, sans-serif;
+}
+
+#aa-redirect-search {
   padding: 0.5rem 0.75rem;
   border: 1px solid #1a4d94;
   border-radius: 0.375rem;
   background: #fff;
   color: #174580;
-  font: 600 0.875rem/1.4 system-ui, sans-serif;
   text-decoration: none;
 }
 
@@ -16,12 +23,34 @@
   text-decoration: underline;
 }
 
-#aa-redirect-search:focus-visible {
+#aa-redirect-controls :is(a, summary):focus-visible {
   outline: 2px solid #1a4d94;
   outline-offset: 3px;
 }
 
-#aa-redirect-search.aa-redirect-fixed {
+#aa-redirect-controls details {
+  padding: 0.5rem 0.625rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  background: #fff;
+}
+
+#aa-redirect-controls details[open] {
+  border-color: #1a4d94;
+}
+
+#aa-redirect-controls summary {
+  cursor: pointer;
+}
+
+#aa-redirect-controls details a {
+  display: block;
+  margin-block-start: 0.375rem;
+  color: #174580;
+  text-decoration: underline;
+}
+
+#aa-redirect-controls.aa-redirect-fixed {
   position: fixed;
   right: 1rem;
   bottom: 1rem;

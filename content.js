@@ -1,16 +1,31 @@
 (() => {
-  const searchEndpoint = 'https://annas-archive.is/search';
-  const link = document.createElement('a');
-  link.id = 'aa-redirect-search';
-  link.textContent = 'Search Anna’s Archive';
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
+  const searchHosts = ['annas-archive.pk', 'annas-archive.gd', 'annas-archive.gl'];
+  const links = searchHosts.map(host => {
+    const link = document.createElement('a');
+    link.textContent = host;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  });
+  const [primaryLink, ...alternateLinks] = links;
+  primaryLink.id = 'aa-redirect-search';
+  primaryLink.textContent = 'Search Anna’s Archive';
+
+  const summary = document.createElement('summary');
+  summary.textContent = 'Other domains';
+  const alternatives = document.createElement('details');
+  alternatives.append(summary, ...alternateLinks);
+  const controls = document.createElement('div');
+  controls.id = 'aa-redirect-controls';
+  controls.append(primaryLink, alternatives);
+
+  let currentTitle;
 
   function updateLink() {
     const { pathname, searchParams } = new URL(location.href);
     const isBookPage = pathname === '/books' || pathname.startsWith('/books/about/');
     if (!isBookPage || !searchParams.get('id')?.trim()) {
-      link.remove();
+      controls.remove();
       return;
     }
 
@@ -18,25 +33,28 @@
     const metadata = document.querySelector('meta[property="og:title"]');
     const title = metadata?.content.trim() || heading?.textContent.trim();
     if (!title) {
-      link.remove();
+      controls.remove();
       return;
     }
 
-    const destination = new URL(searchEndpoint);
-    destination.searchParams.set('q', title);
-    if (link.href !== destination.href) {
-      link.href = destination.href;
+    if (currentTitle !== title) {
+      links.forEach((link, index) => {
+        const destination = new URL('/search', `https://${searchHosts[index]}`);
+        destination.searchParams.set('q', title);
+        link.href = destination.href;
+      });
+      currentTitle = title;
     }
 
     if (heading) {
-      link.classList.remove('aa-redirect-fixed');
-      if (heading.nextElementSibling !== link) {
-        heading.after(link);
+      controls.classList.remove('aa-redirect-fixed');
+      if (heading.nextElementSibling !== controls) {
+        heading.after(controls);
       }
     } else {
-      link.classList.add('aa-redirect-fixed');
-      if (link.parentElement !== document.body) {
-        document.body.append(link);
+      controls.classList.add('aa-redirect-fixed');
+      if (controls.parentElement !== document.body) {
+        document.body.append(controls);
       }
     }
   }

@@ -5,6 +5,7 @@ const { JSDOM } = require('jsdom');
 
 const source = readFileSync(require.resolve('../content.js'), 'utf8');
 const selector = '#aa-redirect-search';
+const controlsSelector = '#aa-redirect-controls';
 
 function openPage(t, url, html) {
   const { window } = new JSDOM(html, {
@@ -27,10 +28,12 @@ function openPage(t, url, html) {
   return window;
 }
 
-function readSearch(link) {
+function readSearch(link, host = 'annas-archive.pk') {
   assert.ok(link);
+  assert.equal(link.target, '_blank');
+  assert.equal(link.rel, 'noopener noreferrer');
   const destination = new URL(link.href);
-  assert.equal(destination.origin, 'https://annas-archive.is');
+  assert.equal(destination.origin, `https://${host}`);
   assert.equal(destination.pathname, '/search');
   assert.deepEqual([...destination.searchParams.keys()], ['q']);
   return destination.searchParams.get('q');
@@ -48,12 +51,27 @@ test('places one new-tab link beside the detail heading and uses the metadata ti
     <h1 class="booktitle">Visible title</h1>
   `);
   const link = document.querySelector(selector);
-  assert.equal(document.querySelector('h1').nextElementSibling, link);
+  assert.equal(document.querySelector('h1').nextElementSibling, link.parentElement);
   assert.equal(document.querySelectorAll(selector).length, 1);
   assert.equal(link.textContent, 'Search Anna’s Archive');
-  assert.equal(link.target, '_blank');
-  assert.equal(link.rel, 'noopener noreferrer');
   assert.equal(readSearch(link), '旅 & 学び: 第2巻 + 付録?');
+});
+
+test('offers exactly the two alternate domains with the same encoded title', t => {
+  const { document } = openPage(t, 'https://books.google.ca/books?id=example', `
+    <h1 class="gb-volume-title">Édition &amp; 日本語 + notes?</h1>
+  `);
+  const controls = document.querySelector(controlsSelector);
+  const choices = controls.querySelector('details');
+  assert.equal(choices.open, false);
+  assert.equal(choices.querySelector('summary').textContent, 'Other domains');
+  const links = [...controls.querySelectorAll('a')];
+  const hosts = ['annas-archive.pk', 'annas-archive.gd', 'annas-archive.gl'];
+  assert.equal(links.length, hosts.length);
+  assert.deepEqual(links.slice(1).map(link => link.textContent), hosts.slice(1));
+  links.forEach((link, index) => {
+    assert.equal(readSearch(link, hosts[index]), 'Édition & 日本語 + notes?');
+  });
 });
 
 test('uses the preview heading when metadata is blank', t => {
@@ -62,7 +80,7 @@ test('uses the preview heading when metadata is blank', t => {
     <h1 class="gb-volume-title">  Preview <em>title</em>  </h1>
   `);
   const link = document.querySelector(selector);
-  assert.equal(document.querySelector('h1').nextElementSibling, link);
+  assert.equal(document.querySelector('h1').nextElementSibling, link.parentElement);
   assert.equal(readSearch(link), 'Preview title');
 });
 
@@ -72,18 +90,20 @@ test('moves the existing link when the heading appears and refreshes it on layou
   `);
   const { document } = window;
   const link = document.querySelector(selector);
-  assert.equal(link.parentElement, document.body);
-  assert.ok(link.classList.contains('aa-redirect-fixed'));
+  const controls = document.querySelector(controlsSelector);
+  assert.equal(controls.parentElement, document.body);
+  assert.ok(controls.classList.contains('aa-redirect-fixed'));
   assert.equal(readSearch(link), 'First title');
 
   document.body.insertAdjacentHTML('beforeend', '<h1 class="gb-volume-title">New layout</h1>');
   document.querySelector('meta').content = 'Updated title';
   await refreshLink(window);
 
-  assert.equal(document.querySelector('h1').nextElementSibling, link);
+  assert.equal(document.querySelector('h1').nextElementSibling, controls);
   assert.equal(document.querySelectorAll(selector).length, 1);
-  assert.equal(link.classList.contains('aa-redirect-fixed'), false);
+  assert.equal(controls.classList.contains('aa-redirect-fixed'), false);
   assert.equal(readSearch(link), 'Updated title');
+  assert.equal(readSearch(controls.querySelector('details a'), 'annas-archive.gd'), 'Updated title');
 
   document.querySelector('meta').remove();
   document.querySelector('h1').remove();
