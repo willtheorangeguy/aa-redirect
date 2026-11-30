@@ -29,6 +29,8 @@ Open [*The Time Machine* in Google Books](https://books.google.com/books/about/T
 
 ## Documentation
 
+Read the [published documentation](https://williamvdg.me/aa-redirect/), or browse the source pages below.
+
 - [Getting started](docs/getting-started.md) walks through the first search.
 - [Troubleshooting](docs/troubleshooting.md) covers missing controls and blocked search pages.
 - [Development](docs/development.md) covers tests, browser ZIPs, release tags, and MkDocs previews.

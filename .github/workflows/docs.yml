@@ -2,7 +2,7 @@ name: Docs
 
 on:
   push:
-    branches: ['**']
+    branches: [master]
     paths:
       - 'docs/**'
       - 'overrides/**'
@@ -12,41 +12,16 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-  group: docs-${{ github.ref }}
-  cancel-in-progress: true
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  build:
-    name: Private documentation artifact
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      DOCS_REF: a1dbb03a549c964821efbff190b4bd52408d1b79
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Check out shared MkDocs
-        uses: actions/checkout@v7
-        with:
-          repository: willtheorangeguy/mkdocs
-          ref: ${{ env.DOCS_REF }}
-          path: .mkdocs-shared
-          persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: .mkdocs-shared/shared/requirements-docs.txt
-      - name: Install shared dependencies
-        run: python -m pip install -r .mkdocs-shared/shared/requirements-docs.txt
-      - name: Stage assets and build strictly
-        run: REF="$DOCS_REF" bash .mkdocs-shared/scripts/docs-serve.sh --build
-      - uses: actions/upload-artifact@v7
-        with:
-          name: aa-redirect-docs
-          path: site/
-          if-no-files-found: error
+  docs:
+    if: github.ref == 'refs/heads/master'
+    uses: willtheorangeguy/mkdocs/.github/workflows/docs-build.yml@a1dbb03a549c964821efbff190b4bd52408d1b79
+    with:
+      shared_ref: a1dbb03a549c964821efbff190b4bd52408d1b79

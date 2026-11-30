@@ -39,4 +39,4 @@ bash ../mkdocs/scripts/docs-serve.sh --build
 bash ../mkdocs/scripts/docs-serve.sh
 ```
 
-The strict build writes to `site/`. The preview serves the site at `http://127.0.0.1:8000/`. GitHub Actions produces a downloadable `aa-redirect-docs` artifact. Extract the artifact and serve its folder over HTTP to browse it locally.
+The strict build writes to `site/`. Open the address printed by the preview script to browse it locally. GitHub Actions builds and deploys the documentation to GitHub Pages when documentation changes land on `master`. [Published documentation](https://williamvdg.me/aa-redirect/)

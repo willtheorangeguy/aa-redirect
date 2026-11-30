@@ -1,6 +1,6 @@
 # Installation
 
-Use desktop Chrome, Edge, or Firefox. Download your browser’s ZIP for v0.1.1 or later, then extract it. You can also clone the repository and load the source folder directly. GitHub requires repository access for both downloads. [GitHub Releases](https://github.com/willtheorangeguy/aa-redirect/releases/latest)
+Use desktop Chrome, Edge, or Firefox. Download your browser’s ZIP for v0.1.1 or later, then extract it. You can also clone the repository and load the source folder directly. [GitHub Releases](https://github.com/willtheorangeguy/aa-redirect/releases/latest)
 
 ## Load the extension
 

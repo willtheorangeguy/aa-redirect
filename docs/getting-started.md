@@ -1,6 +1,6 @@
 # Getting started
 
-Use desktop Chrome, Edge, or Firefox and a GitHub account with access to the repository. The example uses Chrome.
+Use desktop Chrome, Edge, or Firefox. The example uses Chrome.
 
 ## Install
 

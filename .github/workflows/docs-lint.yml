@@ -17,5 +17,5 @@ jobs:
     uses: willtheorangeguy/mkdocs/.github/workflows/docs-lint.yml@a1dbb03a549c964821efbff190b4bd52408d1b79
     with:
       shared_ref: a1dbb03a549c964821efbff190b4bd52408d1b79
-      # The project release and issue URLs require repository access.
+      # Google Books can block automated link checks.
       check_links: false

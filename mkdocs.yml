@@ -3,7 +3,7 @@ INHERIT: .mkdocs-shared/shared/mkdocs.base.yml
 site_name: Google Books to Anna’s Archive
 site_description: Install and use the Google Books to Anna’s Archive desktop browser extension.
 site_author: willtheorangeguy
-site_url: http://127.0.0.1:8000/
+site_url: https://williamvdg.me/aa-redirect/
 repo_url: https://github.com/willtheorangeguy/aa-redirect
 repo_name: willtheorangeguy/aa-redirect
 edit_uri: edit/master/docs/
