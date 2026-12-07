@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Google Books to Anna’s Archive",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Search Anna’s Archive for the book you’re viewing on Google Books.",
   "browser_specific_settings": {
     "gecko": {
